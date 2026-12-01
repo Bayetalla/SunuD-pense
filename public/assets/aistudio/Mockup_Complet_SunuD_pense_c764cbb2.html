@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SunuDépense — Mockup Complet & Prototype Interactif</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#0F766E', // Teal-700
+              light: '#14B8A6',   // Teal-500
+              soft: '#F0FDFA',    // Teal-50
+            },
+            surface: '#FFFFFF',
+            bgapp: '#F8FAFC',
+            ink: {
+              primary: '#0F172A',
+              secondary: '#64748B',
+            },
+            borderline: '#E2E8F0',
+            status: {
+              success: '#16A34A',
+              warning: '#D97706',
+              danger: '#DC2626',
+            }
+          },
+          borderRadius: {
+            'card': '16px',
+            'btn': '12px',
+            'modal': '20px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #EEF2F6;
+      color: #0F172A;
+    }
+    /* Masquer la barre de défilement horizontale sur les pills tout en gardant le scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Simulation cadre iPhone 14/15 (390 x 844 px) */
+    .iphone-frame {
+      width: 390px;
+      height: 844px;
+      border-radius: 44px;
+      border: 10px solid #0F172A;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      position: relative;
+      background-color: #F8FAFC;
+    }
+    @media (max-width: 430px) {
+      .iphone-frame {
+        width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BARRE DE CONTRÔLE DU PROTOTYPE (Permet de tester tous les états & vues Figma) -->
+  <header class="bg-white border-b border-borderline sticky top-0 z-40 px-4 py-3 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white font-bold text-sm">
+          SD
+        </div>
+        <div>
+          <h1 class="text-sm font-bold text-ink-primary leading-tight">SunuDépense — Prototype Figma</h1>
+          <p class="text-xs text-ink-secondary">Maquette interactive • Mobile (390×844) & Desktop</p>
+        </div>
+      </div>
+
+      <!-- Sélecteurs rapides d'états et de vues -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Bascule Mobile / Desktop -->
+        <div class="inline-flex rounded-btn bg-bgapp p-1 border border-borderline">
+          <button id="btnViewMobile" onclick="setViewport('mobile')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white transition">
+            📱 Mobile (390×844)
+          </button>
+          <button id="btnViewDesktop" onclick="setViewport('desktop')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-ink-secondary hover:text-ink-primary transition">
+            💻 Desktop
+          </button>
+        </div>
+
+        <!-- Raccourcis Écrans Figma -->
+        <div class="inline-flex flex-wrap items-center gap-1.5 bg-bgapp p-1 rounded-btn border border-borderline">
+          <button onclick="loadPreset('dashboard')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white hover:shadow-xs transition text-ink-primary">
+            Écran 1: Données
+          </button>
+          <button onclick="loadPreset('empty')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white hover:shadow-xs transition text-ink-primary">
+            Écran 2: Vide
+          </button>
+          <button onclick="loadPreset('filtered')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white hover:shadow-xs transition text-ink-primary">
+            Écran 3: Filtre
+          </button>
+          <button onclick="openBudgetModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white hover:shadow-xs transition text-brand">
+            Écran 6: Budget
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEUR PRINCIPAL DU MOCKUP -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+
+    <!-- ===================================================================== -->
+    <!-- VUE 1 : MOBILE SCREEN (390 x 844 px - iPhone 14/15)                   -->
+    <!-- ===================================================================== -->
+    <div id="mobileContainer" class="iphone-frame flex flex-col">
+      <!-- Encoche iOS simulée -->
+      <div class="bg-surface pt-2 pb-1 px-6 flex items-center justify-between text-[11px] font-semibold text-ink-primary select-none shrink-0">
+        <span>09:41</span>
+        <div class="w-24 h-5 bg-ink-primary rounded-full"></div>
+        <div class="flex items-center gap-1">
+          <span>5G</span>
+          <div class="w-5 h-2.5 border border-ink-primary rounded-xs p-0.5 flex items-center">
+            <div class="w-full h-full bg-ink-primary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone défilante de l'application Mobile -->
+      <div class="flex-1 overflow-y-auto px-4 pb-8 pt-2 space-y-4 relative" id="mobileScrollArea">
+
+        <!-- HEADER -->
+        <div class="flex items-center justify-between pt-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-btn bg-brand flex items-center justify-center text-white shadow-xs">
+              <!-- Icône Portefeuille SVG -->
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm0 0h-4a2 2 0 100 4h4"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-[20px] font-bold text-ink-primary tracking-tight leading-none">SunuDépense</h2>
+              <p class="text-[13px] font-medium text-ink-secondary mt-1">Décembre 2025</p>
+            </div>
+          </div>
+
+          <!-- Bouton Crayon (Modifier budget) -->
+          <button onclick="openBudgetModal()" aria-label="Modifier le budget" class="w-10 h-10 rounded-btn bg-surface border border-borderline flex items-center justify-center text-ink-primary hover:border-brand hover:text-brand transition shadow-2xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- CARTE SOLDE (KPI PRINCIPALE) -->
+        <section class="bg-surface rounded-card p-5 border border-borderline shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-medium text-ink-secondary">Reste à dépenser</span>
+            <span id="mobilePctBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-status-warning">
+              75%
+            </span>
+          </div>
+
+          <!-- Montant géant (32-36px ExtraBold) -->
+          <div id="mobileRemaining" class="text-[32px] font-extrabold text-ink-primary tracking-tight mt-1 leading-tight">
+            62 500 FCFA
+          </div>
+
+          <!-- Ligne Budget • Dépensé -->
+          <div class="flex items-center gap-2 text-[13px] font-medium text-ink-secondary mt-2">
+            <span>Budget <strong id="mobileBudget" class="text-ink-primary font-semibold">250 000 FCFA</strong></span>
+            <span>•</span>
+            <span>Dépensé <strong id="mobileSpent" class="text-ink-primary font-semibold">187 500 FCFA</strong></span>
+          </div>
+
+          <!-- Barre de progression -->
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-3.5">
+            <div id="mobileProgressBar" class="h-full rounded-full transition-all duration-300 bg-status-warning" style="width: 75%;"></div>
+          </div>
+        </section>
+
+        <!-- ZONE AJOUT RAPIDE -->
+        <section id="mobileQuickAddSection" class="bg-surface rounded-card p-4 border border-borderline shadow-2xs space-y-3">
+          <h3 class="text-[15px] font-bold text-ink-primary">Nouvelle dépense</h3>
+
+          <form onsubmit="handleAddExpense(event, 'mobile')" class="space-y-3">
+            <!-- Libellé -->
+            <div>
+              <label class="block text-[13px] font-medium text-ink-secondary mb-1">Libellé</label>
+              <input id="mobLabel" type="text" required placeholder="Ex: Courses marché Sandaga, Taxi..."
+                class="w-full px-3.5 py-2.5 text-[15px] bg-bgapp border border-borderline rounded-btn focus:outline-none focus:border-brand focus:bg-white transition" />
+            </div>
+
+            <!-- Montant + FCFA -->
+            <div>
+              <label class="block text-[13px] font-medium text-ink-secondary mb-1">Montant</label>
+              <div class="relative">
+                <input id="mobAmount" type="number" min="1" required placeholder="0"
+                  class="w-full pl-3.5 pr-16 py-2.5 text-[15px] font-semibold bg-bgapp border border-borderline rounded-btn focus:outline-none focus:border-brand focus:bg-white transition" />
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-ink-secondary">
+                  FCFA
+                </span>
+              </div>
+            </div>
+
+            <!-- Catégorie & Date sur 2 colonnes -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[13px] font-medium text-ink-secondary mb-1">Catégorie</label>
+                <select id="mobCategory"
+                  class="w-full px-3 py-2.5 text-[14px] bg-bgapp border border-borderline rounded-btn focus:outline-none focus:border-brand focus:bg-white transition">
+                  <option value="Alimentation">Alimentation</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Énergie & Eau">Énergie & Eau</option>
+                  <option value="Connexion">Connexion</option>
+                  <option value="Autre">Autre</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[13px] font-medium text-ink-secondary mb-1">Date</label>
+                <input id="mobDate" type="date" value="2025-12-18" required
+                  class="w-full px-3 py-2.5 text-[13px] bg-bgapp border border-borderline rounded-btn focus:outline-none focus:border-brand focus:bg-white transition" />
+              </div>
+            </div>
+
+            <!-- Bouton plein largeur Ajouter -->
+            <button type="submit"
+              class="w-full py-3 bg-brand hover:bg-brand-light text-white font-semibold text-[15px] rounded-btn transition shadow-xs active:scale-[0.99]">
+              Ajouter
+            </button>
+          </form>
+        </section>
+
+        <!-- SECTION DONNÉES (FILTRES + LISTE) OU ÉTAT VIDE -->
+        <div id="mobileDataWrapper" class="space-y-3">
+          <!-- Pills horizontales scrollables -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" id="mobileFilterPills">
+            <!-- Généré dynamiquement -->
+          </div>
+
+          <!-- Bandeau Sous-total (affiché uniquement quand un filtre est actif - Écran 3) -->
+          <div id="mobileSubtotalBanner" class="hidden bg-brand-soft border border-teal-200 rounded-btn px-4 py-2.5 flex items-center justify-between">
+            <span id="mobileSubtotalLabel" class="text-[13px] font-medium text-brand">Sous-total Alimentation :</span>
+            <span id="mobileSubtotalValue" class="text-[15px] font-bold text-brand">78 000 FCFA</span>
+          </div>
+
+          <!-- Liste des dépenses -->
+          <div id="mobileExpenseList" class="space-y-2.5">
+            <!-- Généré dynamiquement -->
+          </div>
+        </div>
+
+        <!-- ÉCRAN 2 : ÉTAT VIDE -->
+        <section id="mobileEmptyState" class="hidden bg-surface rounded-card p-6 border border-borderline text-center space-y-3">
+          <div class="w-16 h-16 mx-auto rounded-full bg-brand-soft text-brand flex items-center justify-center">
+            <!-- Illustration simple portefeuille vide -->
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-[16px] font-bold text-ink-primary">Aucune dépense pour le moment</h4>
+            <p class="text-[13px] text-ink-secondary mt-1">Ajoute ta première dépense pour commencer</p>
+          </div>
+          <button onclick="focusQuickAdd('mobile')" class="w-full py-3 bg-brand hover:bg-brand-light text-white font-semibold text-[15px] rounded-btn transition">
+            Ajouter une dépense
+          </button>
+        </section>
+
+        <!-- FOOTER ACTIONS -->
+        <footer class="pt-2 pb-4 space-y-2.5">
+          <button onclick="copySummary()" class="w-full py-3 bg-surface hover:bg-slate-50 text-ink-primary border border-borderline font-semibold text-[15px] rounded-btn transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+            </svg>
+            Copier le bilan
+          </button>
+
+          <button onclick="openNewMonthModal()" class="w-full py-2.5 text-status-danger hover:bg-red-50 font-semibold text-[14px] rounded-btn transition">
+            Nouveau mois
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VUE 2 : DESKTOP SCREEN (Layout 2 colonnes responsive)                 -->
+    <!-- ===================================================================== -->
+    <div id="desktopContainer" class="hidden w-full max-w-5xl bg-bgapp rounded-card border border-borderline shadow-lg overflow-hidden">
+      <!-- Topbar Desktop -->
+      <div class="bg-surface border-b border-borderline px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-btn bg-brand flex items-center justify-center text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5zm0 0h-4a2 2 0 100 4h4"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-[22px] font-bold text-ink-primary leading-none">SunuDépense</h2>
+            <p class="text-[13px] font-medium text-ink-secondary mt-1">Suivi budgétaire • Décembre 2025</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="copySummary()" class="px-4 py-2.5 bg-surface hover:bg-slate-50 text-ink-primary border border-borderline font-semibold text-[14px] rounded-btn transition flex items-center gap-2">
+            <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            Copier le bilan
+          </button>
+          <button onclick="openNewMonthModal()" class="px-4 py-2.5 text-status-danger hover:bg-red-50 border border-red-200 font-semibold text-[14px] rounded-btn transition">
+            Nouveau mois
+          </button>
+        </div>
+      </div>
+
+      <!-- Grille 2 Colonnes Desktop -->
+      <div class="p-6 grid grid-cols-12 gap-6 items-start">
+        <!-- Colonne Gauche (5 cols) : KPI Solde + Ajout Rapide -->
+        <div class="col-span-12 lg:col-span-5 space-y-5">
+          <!-- KPI Card -->
+          <section class="bg-surface rounded-card p-5 border border-borderline shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[13px] font-medium text-ink-secondary">Reste à dépenser</span>
+              <div class="flex items-center gap-2">
+                <span id="deskPctBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-status-warning">75%</span>
+                <button onclick="openBudgetModal()" title="Modifier le budget" class="p-1.5 rounded-lg border border-borderline text-ink-secondary hover:text-brand hover:border-brand transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="deskRemaining" class="text-[34px] font-extrabold text-ink-primary tracking-tight mt-1">
+              62 500 FCFA
+            </div>
+            <div class="flex items-center gap-2 text-[13px] font-medium text-ink-secondary mt-2">
+              <span>Budget <strong id="deskBudget" class="text-ink-primary font-semibold">250 000 FCFA</strong></span>
+              <span>•</span>
+              <span>Dépensé <strong id="deskSpent" class="text-ink-primary font-semibold">187 500 FCFA</strong></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-4">
+              <div id="deskProgressBar" class="h-full rounded-full transition-all duration-300 bg-status-warning" style="width: 75%;"></div>
+            </div>
+          </section>
+
+          <!-- Zone Ajout Rapide -->
+          <section class="bg-surface rounded-card p-5 border border-borderline shadow-2xs space-y-4">
+            <h3 class="text-[16px] font-bold text-ink-primary">Nouvelle dépense</h3>
+            <form onsubmit="handleAddExpense(event, 'desktop')" class="space-y-3.5">
+              <div>
+                <label class="block text-[13px] font-medium text-ink-secondary mb-1">Libellé</label>
+                <input id="deskLabel" type="text" required placeholder="Ex: Facture Senelec, Transport..."
+                  class="w-full px-3.5 py-2.5 text-[15px] bg-bgapp border border-borderline rounded-btn focus:outline-none focus:border-brand focus:bg-white transition" />
+              </div>
+              <div>
+                <label class="block text-[13px] font-medium text-ink-secondary mb-1">Montant</label>
+                <div class="relative">
+                  <input id="deskAmount" type="number" min="1" required placeholder="0"
+                    class="w-full pl-3.5 pr-16 py-2.5 text-[15px] font-semibold bg-bgapp border border-borderline rounded-btn focus:outline-none focus:border-brand focus:bg-white transition" />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-ink-secondary">FCFA</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[13px] font-medium text-ink-secondary mb-1">Catégorie</label>
+                  <select id="deskCategory"
+                    class="w-full px-3 py-2.5 text-[14px] bg-bgapp border border-borderline rounded-btn focus:outline-none focus:border-brand focus:bg-white transition">
+                    <option value="Alimentation">Alimentation</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Énergie & Eau">Énergie & Eau</option>
+                    <option value="Connexion">Connexion</option>
+                    <option value="Autre">Autre</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[13px] font-medium text-ink-secondary mb-1">Date</label>
+                  <input id="deskDate" type="date" value="2025-12-18" required
+                    class="w-full px-3 py-2.5 text-[13px] bg-bgapp border border-borderline rounded-btn focus:outline-none focus:border-brand focus:bg-white transition" />
+                </div>
+              </div>
+              <button type="submit"
+                class="w-full py-3 bg-brand hover:bg-brand-light text-white font-semibold text-[15px] rounded-btn transition shadow-xs">
+                Ajouter
+              </button>
+            </form>
+          </section>
+        </div>
+
+        <!-- Colonne Droite (7 cols) : Filtres + Liste des dépenses -->
+        <div class="col-span-12 lg:col-span-7 space-y-4">
+          <div id="deskDataWrapper" class="space-y-4">
+            <!-- Pills filtres -->
+            <div class="flex items-center gap-2 flex-wrap" id="deskFilterPills"></div>
+
+            <!-- Sous-total si filtre actif -->
+            <div id="deskSubtotalBanner" class="hidden bg-brand-soft border border-teal-200 rounded-btn px-4 py-3 flex items-center justify-between">
+              <span id="deskSubtotalLabel" class="text-[14px] font-medium text-brand">Sous-total Alimentation :</span>
+              <span id="deskSubtotalValue" class="text-[16px] font-bold text-brand">78 000 FCFA</span>
+            </div>
+
+            <!-- Liste des dépenses -->
+            <div id="deskExpenseList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- État vide Desktop -->
+          <div id="deskEmptyState" class="hidden bg-surface rounded-card p-10 border border-borderline text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-brand-soft text-brand flex items-center justify-center">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+              </svg>
+            </div>
+            <div>
+              <h4 class="text-[18px] font-bold text-ink-primary">Aucune dépense pour le moment</h4>
+              <p class="text-[14px] text-ink-secondary mt-1">Ajoute ta première dépense pour commencer</p>
+            </div>
+            <button onclick="focusQuickAdd('desktop')" class="px-6 py-3 bg-brand hover:bg-brand-light text-white font-semibold text-[15px] rounded-btn transition">
+              Ajouter une dépense
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- ÉCRAN 4 : MODAL « NOUVEAU MOIS »                                      -->
+  <!-- ===================================================================== -->
+  <div id="modalNewMonth" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-surface w-full max-w-sm rounded-modal p-6 shadow-xl border border-borderline space-y-4">
+      <div class="w-12 h-12 rounded-full bg-red-50 text-status-danger flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-[18px] font-bold text-ink-primary">Démarrer un nouveau mois ?</h3>
+        <p class="text-[14px] text-ink-secondary mt-1.5 leading-relaxed">
+          Toutes les dépenses du mois actuel seront effacées. Cette action est irréversible.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="closeModal('modalNewMonth')" class="py-2.5 px-4 bg-surface hover:bg-slate-50 text-ink-primary border border-borderline font-semibold text-[14px] rounded-btn transition">
+          Annuler
+        </button>
+        <button onclick="confirmNewMonth()" class="py-2.5 px-4 bg-status-danger hover:bg-red-700 text-white font-semibold text-[14px] rounded-btn transition">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ÉCRAN 5 : MODAL SUPPRESSION D'UNE DÉPENSE                             -->
+  <!-- ===================================================================== -->
+  <div id="modalDeleteExpense" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-surface w-full max-w-sm rounded-modal p-6 shadow-xl border border-borderline space-y-4">
+      <div class="w-12 h-12 rounded-full bg-red-50 text-status-danger flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-[18px] font-bold text-ink-primary">Supprimer cette dépense ?</h3>
+        <div class="mt-2.5 p-3 bg-bgapp rounded-btn border border-borderline flex items-center justify-between">
+          <span id="deleteTargetLabel" class="text-[14px] font-medium text-ink-primary">Courses marché</span>
+          <span id="deleteTargetAmount" class="text-[14px] font-bold text-ink-primary">25 000 FCFA</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="closeModal('modalDeleteExpense')" class="py-2.5 px-4 bg-surface hover:bg-slate-50 text-ink-primary border border-borderline font-semibold text-[14px] rounded-btn transition">
+          Annuler
+        </button>
+        <button onclick="confirmDeleteExpense()" class="py-2.5 px-4 bg-status-danger hover:bg-red-700 text-white font-semibold text-[14px] rounded-btn transition">
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ÉCRAN 6 : MODAL / BOTTOM SHEET ÉDITION DU BUDGET                      -->
+  <!-- ===================================================================== -->
+  <div id="modalEditBudget" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-surface w-full max-w-sm rounded-modal p-6 shadow-xl border border-borderline space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[18px] font-bold text-ink-primary">Modifier le budget</h3>
+        <button onclick="closeModal('modalEditBudget')" class="text-ink-secondary hover:text-ink-primary p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveBudget(event)" class="space-y-4">
+        <div>
+          <label class="block text-[13px] font-medium text-ink-secondary mb-1.5">Budget mensuel (Décembre 2025)</label>
+          <div class="relative">
+            <input id="inputBudgetAmount" type="number" min="1000" step="500" required
+              class="w-full pl-4 pr-16 py-3 text-[18px] font-bold text-ink-primary bg-bgapp border border-borderline rounded-btn focus:outline-none focus:border-brand focus:bg-white transition" />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[14px] font-semibold text-ink-secondary">
+              FCFA
+            </span>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-brand hover:bg-brand-light text-white font-semibold text-[15px] rounded-btn transition shadow-xs">
+          Enregistrer
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Feedback Copie / Actions) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-ink-primary text-white text-[13px] font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-brand-light"></span>
+    <span id="toastMessage">Bilan copié dans le presse-papiers</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DONNÉES INITIALES (Fidèles aux chiffres du cahier des charges Figma)
+    // Budget: 250 000 FCFA | Dépensé: 187 500 FCFA (75%) | Reste: 62 500 FCFA
+    // Sous-total Alimentation: 78 000 FCFA
+    // =========================================================================
+    const INITIAL_EXPENSES = [
+      { id: 1, label: 'Courses marché Sandaga', amount: 45000, category: 'Alimentation', date: '2025-12-18' },
+      { id: 2, label: 'Facture Senelec (Boutique)', amount: 42000, category: 'Énergie & Eau', date: '2025-12-16' },
+      { id: 3, label: 'Provision riz & huile', amount: 33000, category: 'Alimentation', date: '2025-12-14' },
+      { id: 4, label: 'Carburant & Taxi livraison', amount: 28500, category: 'Transport', date: '2025-12-12' },
+      { id: 5, label: 'Forfait Fibre & Pass Orange', amount: 22000, category: 'Connexion', date: '2025-12-08' },
+      { id: 6, label: 'Fournitures & emballages', amount: 17000, category: 'Autre', date: '2025-12-04' }
+    ];
+
+    const CATEGORIES = ['Tous', 'Énergie & Eau', 'Transport', 'Alimentation', 'Connexion', 'Autre'];
+
+    // Couleurs des badges catégories
+    const CATEGORY_STYLES = {
+      'Alimentation':  { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
+      'Transport':     { bg: 'bg-sky-50',     text: 'text-sky-700',     dot: 'bg-sky-500' },
+      'Énergie & Eau': { bg: 'bg-amber-50',   text: 'text-amber-700',   dot: 'bg-amber-500' },
+      'Connexion':     { bg: 'bg-violet-50',  text: 'text-violet-700',  dot: 'bg-violet-500' },
+      'Autre':         { bg: 'bg-slate-100',  text: 'text-slate-700',   dot: 'bg-slate-500' }
+    };
+
+    // État global de l'application
+    let state = {
+      budget: 250000,
+      expenses: JSON.parse(JSON.stringify(INITIAL_EXPENSES)),
+      activeFilter: 'Tous',
+      expenseToDeleteId: null
+    };
+
+    // Formatage des montants en FCFA avec espaces (ex: 62 500 FCFA)
+    function formatFCFA(num) {
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+    }
+
+    // Formatage lisible des dates (ex: 18 déc. 2025)
+    function formatDateFr(isoDate) {
+      if (!isoDate) return '';
+      const months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+      const [y, m, d] = isoDate.split('-');
+      return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
+    }
+
+    // =========================================================================
+    // RENDU GLOBAL DE L'INTERFACE (MOBILE + DESKTOP)
+    // =========================================================================
+    function render() {
+      const totalSpent = state.expenses.reduce((sum, item) => sum + item.amount, 0);
+      const remaining = state.budget - totalSpent;
+      const pct = state.budget > 0 ? Math.round((totalSpent / state.budget) * 100) : 0;
+      const clampedPct = Math.min(Math.max(pct, 0), 100);
+
+      // Couleur dynamique de la barre de progression selon seuils (<70% Success, 70-90% Warning, >90% Danger)
+      let barColorClass = 'bg-status-success';
+      let badgeClasses = 'bg-emerald-50 text-status-success';
+      if (pct > 90) {
+        barColorClass = 'bg-status-danger';
+        badgeClasses = 'bg-red-50 text-status-danger';
+      } else if (pct >= 70) {
+        barColorClass = 'bg-status-warning';
+        badgeClasses = 'bg-amber-50 text-status-warning';
+      }
+
+      // Mise à jour KPI Mobile & Desktop
+      ['mobile', 'desk'].forEach(prefix => {
+        const remEl = document.getElementById(`${prefix}Remaining`);
+        remEl.textContent = formatFCFA(remaining);
+        remEl.className = `text-[32px] font-extrabold tracking-tight mt-1 leading-tight ${remaining < 0 ? 'text-status-danger' : 'text-ink-primary'}`;
+
+        document.getElementById(`${prefix}Budget`).textContent = formatFCFA(state.budget);
+        document.getElementById(`${prefix}Spent`).textContent = formatFCFA(totalSpent);
+
+        const badgeEl = document.getElementById(`${prefix}PctBadge`);
+        badgeEl.textContent = `${pct}%`;
+        badgeEl.className = `px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClasses}`;
+
+        const barEl = document.getElementById(`${prefix}ProgressBar`);
+        barEl.style.width = `${clampedPct}%`;
+        barEl.className = `h-full rounded-full transition-all duration-300 ${barColorClass}`;
+      });
+
+      // Gestion État Vide vs État avec Données
+      const isEmpty = state.expenses.length === 0;
+      document.getElementById('mobileDataWrapper').classList.toggle('hidden', isEmpty);
+      document.getElementById('mobileEmptyState').classList.toggle('hidden', !isEmpty);
+      document.getElementById('deskDataWrapper').classList.toggle('hidden', isEmpty);
+      document.getElementById('deskEmptyState').classList.toggle('hidden', !isEmpty);
+
+      if (!isEmpty) {
+        renderFilters();
+        renderExpenseLists();
+      }
+    }
+
+    // Rendu des Pills de filtrage
+    function renderFilters() {
+      const pillsHtml = CATEGORIES.map(cat => {
+        const isActive = state.activeFilter === cat;
+        const baseClass = 'px-3.5 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition cursor-pointer select-none';
+        const stateClass = isActive
+          ? 'bg-brand text-white shadow-2xs'
+          : 'bg-surface text-ink-secondary border border-borderline hover:border-brand hover:text-ink-primary';
+        return `<button onclick="setFilter('${cat}')" class="${baseClass} ${stateClass}">${cat}</button>`;
+      }).join('');
+
+      document.getElementById('mobileFilterPills').innerHTML = pillsHtml;
+      document.getElementById('deskFilterPills').innerHTML = pillsHtml;
+    }
+
+    // Rendu de la liste des dépenses et du bandeau de sous-total (Écran 3)
+    function renderExpenseLists() {
+      const filtered = state.activeFilter === 'Tous'
+        ? state.expenses
+        : state.expenses.filter(e => e.category === state.activeFilter);
+
+      // Gestion du bandeau Sous-total (Écran 3 — Filtre actif)
+      const showSubtotal = state.activeFilter !== 'Tous';
+      const subtotalAmount = filtered.reduce((sum, item) => sum + item.amount, 0);
+
+      ['mobile', 'desk'].forEach(prefix => {
+        const banner = document.getElementById(`${prefix}SubtotalBanner`);
+        if (showSubtotal) {
+          banner.classList.remove('hidden');
+          document.getElementById(`${prefix}SubtotalLabel`).textContent = `Sous-total ${state.activeFilter} :`;
+          document.getElementById(`${prefix}SubtotalValue`).textContent = formatFCFA(subtotalAmount);
+        } else {
+          banner.classList.add('hidden');
+        }
+      });
+
+      // Génération des items de dépenses
+      const itemsHtml = filtered.length === 0
+        ? `<div class="bg-surface rounded-card p-6 border border-borderline text-center text-[14px] text-ink-secondary">
+             Aucune dépense dans la catégorie <strong>${state.activeFilter}</strong>.
+           </div>`
+        : filtered.map(item => {
+            const style = CATEGORY_STYLES[item.category] || CATEGORY_STYLES['Autre'];
+            return `
+              <div class="bg-surface rounded-card p-3.5 border border-borderline flex items-center justify-between gap-3 hover:border-slate-300 transition">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${style.bg} ${style.text}">
+                      <span class="w-1.5 h-1.5 rounded-full ${style.dot}"></span>
+                      ${item.category}
+                    </span>
+                    <span class="text-[12px] text-ink-secondary">${formatDateFr(item.date)}</span>
+                  </div>
+                  <p class="text-[15px] font-medium text-ink-primary truncate">${escapeHtml(item.label)}</p>
+                </div>
+
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="text-[15px] font-semibold text-ink-primary">${formatFCFA(item.amount)}</span>
+                  <button onclick="openDeleteModal(${item.id})" aria-label="Supprimer la dépense"
+                    class="w-8 h-8 rounded-lg text-ink-secondary hover:text-status-danger hover:bg-red-50 flex items-center justify-center transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('mobileExpenseList').innerHTML = itemsHtml;
+      document.getElementById('deskExpenseList').innerHTML = itemsHtml;
+    }
+
+    // =========================================================================
+    // INTERACTIONS & USER FLOWS
+    // =========================================================================
+    function handleAddExpense(event, source) {
+      event.preventDefault();
+      const prefix = source === 'mobile' ? 'mob' : 'desk';
+      const labelEl = document.getElementById(`${prefix}Label`);
+      const amountEl = document.getElementById(`${prefix}Amount`);
+      const catEl = document.getElementById(`${prefix}Category`);
+      const dateEl = document.getElementById(`${prefix}Date`);
+
+      const label = labelEl.value.trim();
+      const amount = parseInt(amountEl.value, 10);
+      if (!label || isNaN(amount) || amount <= 0) return;
+
+      state.expenses.unshift({
+        id: Date.now(),
+        label,
+        amount,
+        category: catEl.value,
+        date: dateEl.value
+      });
+
+      // Réinitialiser les champs texte/montant
+      labelEl.value = '';
+      amountEl.value = '';
+
+      // Si un filtre autre que la catégorie ajoutée était actif, repasser sur "Tous" pour voir l'ajout
+      if (state.activeFilter !== 'Tous' && state.activeFilter !== catEl.value) {
+        state.activeFilter = 'Tous';
+      }
+
+      render();
+      showToast('Dépense ajoutée');
+    }
+
+    function setFilter(category) {
+      state.activeFilter = category;
+      render();
+    }
+
+    function focusQuickAdd(source) {
+      const inputId = source === 'mobile' ? 'mobLabel' : 'deskLabel';
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus();
+      }
+    }
+
+    // Modales
+    function openNewMonthModal() {
+      const m = document.getElementById('modalNewMonth');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function confirmNewMonth() {
+      state.expenses = [];
+      state.activeFilter = 'Tous';
+      closeModal('modalNewMonth');
+      render();
+      showToast('Nouveau mois démarré');
+    }
+
+    function openDeleteModal(id) {
+      const target = state.expenses.find(e => e.id === id);
+      if (!target) return;
+      state.expenseToDeleteId = id;
+      document.getElementById('deleteTargetLabel').textContent = target.label;
+      document.getElementById('deleteTargetAmount').textContent = formatFCFA(target.amount);
+      const m = document.getElementById('modalDeleteExpense');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function confirmDeleteExpense() {
+      if (state.expenseToDeleteId !== null) {
+        state.expenses = state.expenses.filter(e => e.id !== state.expenseToDeleteId);
+        state.expenseToDeleteId = null;
+        closeModal('modalDeleteExpense');
+        render();
+        showToast('Dépense supprimée');
+      }
+    }
+
+    function openBudgetModal() {
+      document.getElementById('inputBudgetAmount').value = state.budget;
+      const m = document.getElementById('modalEditBudget');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function saveBudget(event) {
+      event.preventDefault();
+      const val = parseInt(document.getElementById('inputBudgetAmount').value, 10);
+      if (!isNaN(val) && val > 0) {
+        state.budget = val;
+        closeModal('modalEditBudget');
+        render();
+        showToast('Budget mis à jour');
+      }
+    }
+
+    function closeModal(modalId) {
+      const m = document.getElementById(modalId);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Copie du bilan formaté (compatible iframe)
+    function copySummary() {
+      const totalSpent = state.expenses.reduce((sum, item) => sum + item.amount, 0);
+      const remaining = state.budget - totalSpent;
+      const pct = state.budget > 0 ? Math.round((totalSpent / state.budget) * 100) : 0;
+
+      const lines = [
+        `📊 *Bilan SunuDépense — Décembre 2025*`,
+        `• Budget : ${formatFCFA(state.budget)}`,
+        `• Dépensé : ${formatFCFA(totalSpent)} (${pct}%)`,
+        `• Reste à dépenser : ${formatFCFA(remaining)}`,
+        ``,
+        `🧾 *Dernières opérations :*`,
+        ...(state.expenses.length
+          ? state.expenses.slice(0, 5).map(e => `- ${e.label} (${e.category}) : ${formatFCFA(e.amount)}`)
+          : ['Aucune dépense enregistrée.'])
+      ];
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Bilan copié dans le presse-papiers');
+      } catch (err) {
+        showToast('Impossible de copier le bilan');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // =========================================================================
+    // CONTRÔLES DU PROTOTYPE (Bascule Mobile/Desktop & Préréglages Écrans)
+    // =========================================================================
+    function setViewport(mode) {
+      const isMobile = mode === 'mobile';
+      document.getElementById('mobileContainer').classList.toggle('hidden', !isMobile);
+      document.getElementById('desktopContainer').classList.toggle('hidden', isMobile);
+
+      const btnMob = document.getElementById('btnViewMobile');
+      const btnDesk = document.getElementById('btnViewDesktop');
+
+      if (isMobile) {
+        btnMob.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white transition';
+        btnDesk.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-ink-secondary hover:text-ink-primary transition';
+      } else {
+        btnDesk.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand text-white transition';
+        btnMob.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-ink-secondary hover:text-ink-primary transition';
+      }
+    }
+
+    function loadPreset(preset) {
+      if (preset === 'dashboard') {
+        state.budget = 250000;
+        state.expenses = JSON.parse(JSON.stringify(INITIAL_EXPENSES));
+        state.activeFilter = 'Tous';
+      } else if (preset === 'empty') {
+        state.budget = 250000;
+        state.expenses = [];
+        state.activeFilter = 'Tous';
+      } else if (preset === 'filtered') {
+        state.budget = 250000;
+        state.expenses = JSON.parse(JSON.stringify(INITIAL_EXPENSES));
+        state.activeFilter = 'Alimentation';
+      }
+      render();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Initialisation au chargement
+    window.onload = function () {
+      render();
+    };
+  </script>
+</body>
+</html>

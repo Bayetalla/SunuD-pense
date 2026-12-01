@@ -1,0 +1,6 @@
+{
+  "name": "SunuDépense",
+  "description": "Application mobile-first de suivi de budget mensuel en FCFA avec bilan partageable sur WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
